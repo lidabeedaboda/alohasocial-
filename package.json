@@ -1,12 +1,22 @@
 {
-  "name": "aloha-social-functions",
+  "name": "aloha-social",
   "private": true,
+  "version": "1.0.0",
+  "type": "module",
   "engines": {
     "node": "26.x"
   },
-  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite",
+    "preview": "vite preview"
+  },
   "dependencies": {
-    "firebase-admin": "^13.0.1",
-    "firebase-functions": "^6.1.1"
-  }
+    "@vitejs/plugin-react": "latest",
+    "vite": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "firebase": "latest"
+  },
+  "devDependencies": {}
 }
