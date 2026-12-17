@@ -16,7 +16,7 @@
     "vite": "latest",
     "react": "latest",
     "react-dom": "latest",
-    "firebase": "latest"
-  },
-  "devDependencies": {}
+    "firebase": "latest",
+    "lucide-react": "latest"
+  }
 }
