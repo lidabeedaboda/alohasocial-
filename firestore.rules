@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function myProfile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function isManagementOfficer() {
+      return signedIn() && myProfile().subRole == "Management Officer" && myProfile().status == "active";
+    }
+
+    match /usernames/{username} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(["claimed","uid","createdAt"])
+        && request.resource.data.claimed == true
+        && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == "Beta Tester"
+        && request.resource.data.subRole == "Staff"
+        && request.resource.data.status == "active"
+        && request.resource.data.keys().hasOnly(["username","role","subRole","status","robloxUserId","createdAt"]);
+      allow update: if signedIn() && (
+        (request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["robloxUserId"])
+          && request.resource.data.robloxUserId == resource.data.robloxUserId)
+        || isManagementOfficer()
+      );
+      allow delete: if isManagementOfficer();
+    }
+
+    match /awards/{awardId} {
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || isManagementOfficer());
+      allow create: if isManagementOfficer()
+        && request.resource.data.keys().hasOnly(["userId","username","title","givenBy","createdAt"]);
+      allow update, delete: if isManagementOfficer();
+    }
+    match /strikes/{strikeId} {
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || isManagementOfficer());
+      allow create: if isManagementOfficer();
+      allow update, delete: if isManagementOfficer();
+    }
+    match /robloxMinutes/{id} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /system/{id} {
+      allow read: if true;
+      allow write: if isManagementOfficer();
+    }
+  }
+}
